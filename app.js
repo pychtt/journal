@@ -206,27 +206,30 @@ function taskRows(list, empty) {
 const views = {
   today() {
     const d = today();
+    const weekCount = (h) => h.days.filter((x) => x >= weekStart(d) && x <= addDays(weekStart(d), 6)).length;
     const ci = S.checkins[d] || { emotions: [] };
     const tasks = S.tasks.filter((t) => t.date === d || (!t.done && t.date < d));
     const hasData = S.entries.length || S.tasks.length || S.txns.length || S.goals.length || S.docs.length || Object.keys(S.pages).length;
     const stale = hasData && (!S.lastBackup || (fromIso(d) - fromIso(S.lastBackup)) / 864e5 >= 7);
-    return `<div class="head"><div><h1>Today</h1><div class="muted">${nice(d)}</div></div>
-      <button class="plain" data-act="settings">Settings</button></div>
+    return `<div class="head"><div><h1>Today</h1><div class="muted">${nice(d)}</div></div></div>
     <div class="cols"><div class="col">
       <section class="card"><h2>How are you feeling today?</h2>${moodRow(ci.mood, "mood")}
         <div class="emotions">${EMOTIONS.map((e) =>
           `<button data-act="emotion" data-v="${e}" aria-pressed="${ci.emotions.includes(e)}">${e}</button>`).join("")}</div></section>
+      ${fields(`day:${d}`, DAY.top)}
+      <button data-act="p-open" data-v="${d}">Open today's plan</button>
+      <section class="card"><h2>Today's tasks</h2>${taskRows(tasks, "No tasks yet. Tap ＋ to add one")}</section>
+    </div><div class="col">
+      <section class="card"><h2>Today's habits</h2>${S.habits.length ? S.habits.map((h) => `<button class="habit-today" data-act="habit" data-id="${esc(h.id)}" data-v="${d}" aria-pressed="${h.days.includes(d)}">
+        <i></i><span>${esc(h.name)}</span><small>${weekCount(h)}/${h.perWeek || 7} this week</small></button>`).join("")
+        : `<div class="muted">No habits yet</div><button data-act="tab" data-v="habits">Add a habit</button>`}</section>
       <section class="card"><h2>Quick note</h2><form data-form="quick">
         <textarea name="body" data-draft="quick" placeholder="What's on your mind…" required></textarea>
         <div class="row"><select name="cat">${options(S.cats.map((c) => [c.id, c.name]), "me")}</select>
         <button class="primary">Save</button></div></form></section>
-    </div><div class="col">
-      ${fields(`day:${d}`, DAY.top)}
-      <button data-act="p-open" data-v="${d}">Open today's plan</button>
-      <section class="card"><h2>Today's tasks</h2>${taskRows(tasks, "No tasks yet. Tap ＋ to add one")}</section>
       <section class="card"><h2>Latest notes</h2>${entryList(sortedEntries().filter((e) => e.date <= d).slice(0, 3),"No notes yet. Write your first one.")}</section>
       ${!hasData ? `<section class="card"><h2>Want to see it with data?</h2><button data-act="sample">Load sample data</button>
-        <div class="muted">You can remove it later in Settings</div></section>` : ""}
+        <div class="muted">You can remove it later in More → Settings and backup</div></section>` : ""}
       ${stale ? `<section class="card"><div class="muted">No backup in the last 7 days</div><button data-act="export">Back up now</button></section>` : ""}
     </div></div>`;
   },

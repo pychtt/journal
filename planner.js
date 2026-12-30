@@ -78,7 +78,7 @@ const YEAR_PAGES = {
   lookback: ["Looking back at last year", [T("proud", "What am I proud of?"), T("hard", "The hardest part"), T("learn", "What did I learn?"),
     T("surprise", "Biggest surprise"), T("keep", "Keep doing"), T("letgo", "Let go of"), I("line", "The year in one sentence")]],
   intent: ["Intentions for the year", [C("list", "Intentions"), T("more", "Do more of"), T("less", "Do less of"), T("notes", "Notes", 5)]],
-  areas: ["Goals by life area", [I("one", "Number one goal of the year"), C("work", "Work and career"), C("money", "Money"), C("health", "Health and body"),
+  areas: ["Life areas", [I("one", "Number one goal of the year"), C("work", "Work and career"), C("money", "Money"), C("health", "Health and body"),
     C("love", "Relationships"), C("grow", "Growth and learning"), C("fun", "Fun and adventure")]],
   roadmap: ["Year roadmap", [G("map", "Goals by month", ["Goal", ...MONTHS]), T("top", "What matters most this year"), T("block", "What might get in the way")]],
   themes: ["Monthly themes", [G("list", "Theme, main goal and reward", ["Month", "Theme", "Main goal", "Reward"], MONTHS)]],
@@ -99,7 +99,7 @@ function SPECS(key) {
 
 // ---------- หน้าแพลน ----------
 Object.assign(ui, { mode: "day", cursor: today().startsWith("2027") ? today() : "2027-01-01", yearPage: "", money: "log", doc: "" });
-const MODES = [["year", "Year"], ["quarter", "Quarter"], ["month", "Month"], ["week", "Week"], ["day", "Day"]];
+const MODES = [["day", "Day"], ["week", "Week"], ["month", "Month"], ["quarter", "Quarter"], ["year", "Year"]];
 const chips = (list, sel, act) => `<div class="chips tabs">${list.map(([v, t]) => `<button data-act="${act}" data-v="${v}" aria-pressed="${sel === v}">${t}</button>`).join("")}</div>`;
 const stepper = (title, sub = "") => `<div class="head"><div><h1>${title}</h1>${sub ? `<div class="muted">${sub}</div>` : ""}</div><div class="row">
   <button data-act="p-step" data-v="-1" aria-label="Previous">${PREV}</button><button data-act="p-step" data-v="1" aria-label="Next">${NEXT}</button></div></div>`;
@@ -156,7 +156,7 @@ const planViews = {
       ${section("Habits")}<section class="card wide"><h2>Habits this month</h2>${S.habits.length ? `<div class="habits">${S.habits.map((h) => `<div><div class="muted">${esc(h.name)} · ${days.filter((d) => h.days.includes(d)).length} days</div>
         <div class="grid7 mini">${"<span></span>".repeat(f.getDay())}${days.map((d, i) => `<button data-act="habit" data-id="${esc(h.id)}" data-v="${d}" aria-pressed="${h.days.includes(d)}" aria-label="${nice(d)}">${i + 1}</button>`).join("")}</div></div>`).join("")}</div>`
         : `<div class="muted">Add habits under More → Habits</div>`}</section>
-      ${section("Monthly reflect")}${fields(key, MONTH.reflect)}
+      <details class="wide fold" ${ui.reflectOpen ? "open" : ""}><summary>Monthly reflect</summary><div class="cols">${fields(key, MONTH.reflect)}</div></details>
     </div>`;
   },
 
@@ -179,8 +179,9 @@ const planViews = {
   },
 };
 
-const YEAR_MENU = [["Plan", ["intent", "areas", "roadmap", "themes", "vision", "letters"]],
-  ["Reflect", ["lookback", "review", "pixels"]], ["Dates and time off", ["dates", "timeoff"]]];
+// เรียงตามช่วงของปี
+const YEAR_MENU = [["Start the year", ["lookback", "vision", "intent", "areas", "roadmap", "themes"]],
+  ["During the year", ["pixels", "dates", "timeoff"]], ["Close the year", ["review", "letters"]]];
 
 function yearDashboard(y) {
   const p = `${y}-`, inY = (list) => list.filter((x) => x.date.startsWith(p));
@@ -208,11 +209,9 @@ function yearDashboard(y) {
     <section class="card"><h2>Goals</h2>${S.goals.length ? S.goals.slice(0, 4).map((g) => { const st = goalStat(g); return `<div class="mini-goal"><div class="row"><div class="grow">${esc(g.title)}</div>
       <span class="${st.late ? "bad" : "muted"}">${Math.round(st.pct)}%</span></div><div class="bar"><i style="width:${st.pct}%"></i></div></div>`; }).join("") : empty("No goals yet")}
       <button class="plain more" data-act="tab" data-v="goals">All goals</button></section>
-    <section class="card"><h2>Coming up</h2>${dates.length ? dates.map((r) => `<div class="row"><div class="grow">${esc(r[1])}</div><span class="muted">${/^\d{4}-\d\d-\d\d$/.test(r[0]) ? shortDate(r[0]) : esc(r[0])}</span></div>`).join("") : empty("No upcoming dates")}
-      <button class="plain more" data-act="p-year" data-v="dates">Important dates</button></section>
+    <section class="card"><h2>Coming up</h2>${dates.length ? dates.map((r) => `<div class="row"><div class="grow">${esc(r[1])}</div><span class="muted">${/^\d{4}-\d\d-\d\d$/.test(r[0]) ? shortDate(r[0]) : esc(r[0])}</span></div>`).join("") : empty("No upcoming dates")}</section>
     <section class="card"><h2>Time off and trips</h2>${off.have ? `<div>${num(money(off.have) - used)} of ${num(money(off.have))} leave days left</div>` : ""}
-      ${trips.length ? trips.slice(0, 3).map((r) => `<div class="row"><div class="grow">${esc(r[1] || r[0])}</div><span class="muted">${esc(r[0])}</span></div>`).join("") : empty("No trips planned")}
-      <button class="plain more" data-act="p-year" data-v="timeoff">Plan time off</button></section>
+      ${trips.length ? trips.slice(0, 3).map((r) => `<div class="row"><div class="grow">${esc(r[1] || r[0])}</div><span class="muted">${esc(r[0])}</span></div>`).join("") : empty("No trips planned")}</section>
     ${YEAR_MENU.map(([title, ids]) => `${section(title)}<div class="menu wide">${ids.map((id) =>
       `<button data-act="${id === "letters" ? "tab" : "p-year"}" data-v="${id}">${label(id)}</button>`).join("")}</div>`).join("")}
   </div>`;
@@ -347,3 +346,6 @@ document.addEventListener("submit", (ev) => {
   setField(p, f, [...(page(p)[f] || []), { t: text, d: false }]); save(); render();
   document.querySelector(`form[data-pform][data-p="${CSS.escape(p)}"][data-f="${CSS.escape(f)}"] input`)?.focus();
 });
+
+// จำว่ากางส่วนทบทวนไว้ไหม (หน้าจะวาดใหม่เมื่อติ๊กนิสัย) เหตุการณ์ toggle ไม่ bubble จึงดักแบบ capture
+document.addEventListener("toggle", (ev) => { if (ev.target.classList.contains("fold")) ui.reflectOpen = ev.target.open; }, true);

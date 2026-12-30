@@ -302,3 +302,17 @@ button.add-row { display: flex; align-items: center; justify-content: center; ga
 
 .week button.today { border-color: var(--gold); }
 .week button:disabled { opacity: .35; cursor: default; }
+
+/* ---------- นิสัยของวันนี้ ---------- */
+button.habit-today { display: flex; align-items: center; gap: 10px; width: 100%; height: 46px; margin-top: 8px; text-align: left; font-weight: 300; }
+.habit-today i { width: 18px; height: 18px; flex: none; border: 1px solid var(--muted); border-radius: 50%; }
+.habit-today span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.habit-today small { color: var(--muted); }
+.habit-today[aria-pressed="true"] i { background: var(--accent); border-color: var(--accent); box-shadow: inset 0 0 0 3px var(--card); }
+
+/* ---------- ส่วนที่พับได้ ---------- */
+.fold summary { display: flex; align-items: center; justify-content: space-between; min-height: 46px; padding: 0 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--card); list-style: none; }
+.fold summary::-webkit-details-marker { display: none; }
+.fold summary::after { content: "+"; color: var(--muted); font-size: 1.2rem; }
+.fold[open] summary::after { content: "−"; }
+.fold[open] summary { margin-bottom: 12px; }

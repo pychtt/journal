@@ -1,5 +1,5 @@
 // เปิดแอปได้ตอน offline: ลองเน็ตก่อน ถ้าไม่ได้ใช้ของที่แคชไว้
-const CACHE = "planner-v13";
+const CACHE = "planner-v14";
 const FILES = ["./", "index.html", "styles.css", "app.js", "planner.js", "templates.js", "manifest.webmanifest", "icon-180.png", "icon-512.png"];
 
 // cache: "reload" / "no-cache" กัน Safari หยิบไฟล์เก่าจาก HTTP cache มาใช้หลังอัปเดตแอป
