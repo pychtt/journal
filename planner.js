@@ -260,25 +260,37 @@ const moneyViews = {
 views.money = () => chips([["log", "Log"], ["budget", "Budget"], ["bills", "Bills"], ["worth", "Net"]], ui.money, "p-money") + moneyViews[ui.money]();
 
 // ---------- เพิ่มเติมและเทมเพลต ----------
-views.more = () => `<div class="head"><h1>More</h1></div><div class="menu">
-  ${[["goals", "Goals"], ["habits", "Habits"], ["letters", "Letters"], ["templates", "Templates"]].map(([v, t]) => `<button data-act="tab" data-v="${v}">${t}</button>`).join("")}
-  <button data-act="settings">Settings and backup</button></div>`;
+// หน้า More แบบรายการโปร่ง ๆ: ไอคอนเส้นบาง ชื่อ คำอธิบายสั้น คั่นด้วยเส้นเดียว
+const MORE_ICONS = {
+  goals: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+  habits: '<path d="M20 12a8 8 0 1 1-3-6.2M8.5 11.5l3.5 3.5 8-8"/>',
+  letters: '<path d="M4 6h16v12H4zM4 7l8 6 8-6"/>',
+  templates: '<path d="M6 3h9l3 3v15H6zM9 10h6M9 14h6"/>',
+  settings: '<path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/>',
+};
+const moreRow = (attrs, id, name, note) => `<button ${attrs}><svg viewBox="0 0 24 24" aria-hidden="true">${MORE_ICONS[id]}</svg>
+  <span><b>${name}</b><small>${note}</small></span><i aria-hidden="true">›</i></button>`;
+views.more = () => `<div class="head"><h1>More</h1></div><div class="more-list">
+  ${[["goals", "Goals", "Track what you're working toward"], ["habits", "Habits", "Small things, every week"],
+    ["letters", "Letters", "Write to your future self"], ["templates", "Forms & lists", "Meeting notes, wishlist and more"]]
+    .map(([id, name, note]) => moreRow(`data-act="tab" data-v="${id}"`, id, name, note)).join("")}</div>
+  <div class="more-list">${moreRow('data-act="settings"', "settings", "Settings", "Categories and backup")}</div>`;
 
 const tplOf = (id) => TEMPLATES.find((t) => t.id === id);
 views.templates = () => {
   const doc = S.docs.find((d) => d.id === ui.doc);
   if (doc) {
     const t = tplOf(doc.tpl);
-    return `<button class="plain" data-act="p-doc" data-v="">‹ Templates</button>
+    return `<button class="plain" data-act="p-doc" data-v="">‹ Forms & lists</button>
     <div class="head"><div><h1>${esc(t?.name)}</h1><div class="muted">${nice(doc.date)}</div></div>
     <button class="plain" data-act="p-docdel" data-v="${esc(doc.id)}">Delete this page</button></div>
     <div class="cols">${t ? fields(`doc:${doc.id}`, t.fields) : ""}</div>`;
   }
   const cats = [...new Set(TEMPLATES.map((t) => t.cat))];
   const mine = [...S.docs].reverse().filter((d) => tplOf(d.tpl));
-  return `<button class="plain" data-act="tab" data-v="more">‹ More</button><div class="head"><h1>Templates</h1></div>
+  return `<button class="plain" data-act="tab" data-v="more">‹ More</button><div class="head"><h1>Forms & lists</h1></div>
   ${mine.length ? `<section class="card list" style="margin-bottom:16px"><h2>My pages</h2>${mine.map((d) => `<button class="entry" data-act="p-doc" data-v="${esc(d.id)}">${esc(tplOf(d.tpl)?.name)} <span class="muted">${nice(d.date)}</span></button>`).join("")}</section>` : ""}
-  ${cats.map((c) => `<h2 style="margin-top:18px">${c}</h2><div class="menu">${TEMPLATES.filter((t) => t.cat === c).map((t) => `<button data-act="p-new" data-v="${t.id}">${t.name}</button>`).join("")}</div>`).join("")}`;
+  ${cats.map((c) => `<h3 class="menu-title">${c}</h3><div class="menu">${TEMPLATES.filter((t) => t.cat === c).map((t) => `<button data-act="p-new" data-v="${t.id}">${t.name}</button>`).join("")}</div>`).join("")}`;
 };
 
 // ---------- เหตุการณ์ ----------

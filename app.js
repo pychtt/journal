@@ -229,7 +229,7 @@ const views = {
         <button class="primary">Save</button></div></form></section>
       <section class="card"><h2>Latest notes</h2>${entryList(sortedEntries().filter((e) => e.date <= d).slice(0, 3),"No notes yet. Write your first one.")}</section>
       ${!hasData ? `<section class="card"><h2>Want to see it with data?</h2><button data-act="sample">Load sample data</button>
-        <div class="muted">You can remove it later in More → Settings and backup</div></section>` : ""}
+        <div class="muted">You can remove it later in More → Settings</div></section>` : ""}
       ${stale ? `<section class="card"><div class="muted">No backup in the last 7 days</div><button data-act="export">Back up now</button></section>` : ""}
     </div></div>`;
   },
