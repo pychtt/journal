@@ -225,7 +225,7 @@ const views = {
       <button data-act="p-open" data-v="${d}">Open today's plan</button>
       <section class="card"><h2>Today's tasks</h2>${taskRows(tasks, "No tasks yet. Tap ＋ to add one")}</section>
       <section class="card"><h2>Latest notes</h2>${entryList(sortedEntries().filter((e) => e.date <= d).slice(0, 3),"No notes yet. Write your first one.")}</section>
-      ${!hasData ? `<section class="card"><h2>Want to see it with data??</h2><button data-act="sample">Load sample data</button>
+      ${!hasData ? `<section class="card"><h2>Want to see it with data?</h2><button data-act="sample">Load sample data</button>
         <div class="muted">You can remove it later in Settings</div></section>` : ""}
       ${stale ? `<section class="card"><div class="muted">No backup in the last 7 days</div><button data-act="export">Back up now</button></section>` : ""}
     </div></div>`;
@@ -515,7 +515,7 @@ function goalForm(id = "") {
     <label data-for="num">Unit<input name="unit" value="${esc(g.unit)}" placeholder="THB, books, km"></label>
     <label data-for="num" class="check"><input type="checkbox" name="autoSave" ${g.autoSave ? "checked" : ""}> Add “Savings” entries from Money automatically</label>
     <label data-for="habit">Habit to count<select name="habitId">${options([["", "— Choose a habit —"], ...S.habits.map((h) => [h.id, h.name])], g.habitId)}</select></label>
-    <div data-for="habit" class="muted">Not listed?? Add it in Habits first</div>
+    <div data-for="habit" class="muted">Not listed? Add it in Habits first</div>
     <div data-for="steps" class="muted">Save, then add steps on the goal card</div>
     <button class="primary">Save</button>
     ${id ? `<button type="button" data-act="del" data-kind="goals" data-id="${esc(id)}">Delete goal</button>` : ""}</form>`);
@@ -643,7 +643,7 @@ const actions = {
   day: (v) => { ui.day = v; },
   month: (v) => { const [y, m] = ui.month.split("-").map(Number); ui.month = iso(new Date(y, m - 1 + +v, 1)).slice(0, 7); },
   "del-step": (v, el) => {
-    if (!confirm("Delete this step??")) return;
+    if (!confirm("Delete this step?")) return;
     const g = S.goals.find((x) => x.id === el.dataset.id); g.steps = g.steps.filter((x) => x.id !== v); save();
   },
   "del-log": (v, el) => {
@@ -655,7 +655,7 @@ const actions = {
     h.days = h.days.includes(v) ? h.days.filter((d) => d !== v) : [...h.days, v]; save();
   },
   del: (_, el) => {
-    if (!confirm("Delete this item?? This can't be undone")) return;
+    if (!confirm("Delete this item? This can't be undone")) return;
     S[el.dataset.kind] = S[el.dataset.kind].filter((x) => x.id !== el.dataset.id);
     save(); closeSheet();
   },
@@ -692,7 +692,7 @@ document.addEventListener("click", (ev) => {
   if (act === "export") exportData();
   if (act === "del-cat") {
     if (S.cats.length === 1) return toast("You need at least one category");
-    if (!confirm("Delete this category?? Its notes will be kept")) return;
+    if (!confirm("Delete this category? Its notes will be kept")) return;
     S.cats = S.cats.filter((c) => c.id !== id); ui.filter = "all"; save(); render(); settings();
   }
 });
@@ -760,7 +760,7 @@ document.addEventListener("change", async (ev) => {
   if (kind === "import" && el.files[0]) {
     try {
       const next = cleanImport(JSON.parse(await el.files[0].text()));
-      if (!confirm("Replace all data on this device with this file??")) return;
+      if (!confirm("Replace all data on this device with this file?")) return;
       S = next; save(); closeSheet(); render(); toast("Imported");
     } catch { toast("Couldn't import this file"); }
   }

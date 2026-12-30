@@ -313,7 +313,7 @@ Object.assign(actions, {
     const { p, f } = el.dataset, list = specOf(p, f)?.[2] === "table" || (p.startsWith("fin:") && f === "list") ? tableRows(p, f) : page(p)[f] || [];
     const row = list[+v];
     const filled = Array.isArray(row) ? row.some(Boolean) : row?.t;
-    if (filled && !confirm("Delete this item??")) return;
+    if (filled && !confirm("Delete this item?")) return;
     setField(p, f, list.filter((_, i) => i !== +v)); save();
   },
 });
